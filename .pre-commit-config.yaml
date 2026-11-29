@@ -10,3 +10,13 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=500"]
       - id: check-merge-conflict
+  # Додаткове завдання варіанта 4: файли ключів не комітяться взагалі,
+  # навіть порожні чи з «безпечним» вмістом. language: fail завершує хук
+  # помилкою для кожного файлу, що підпав під шаблон files.
+  - repo: local
+    hooks:
+      - id: forbid-key-files
+        name: Заборона файлів ключів (.key, .pem, .p12)
+        entry: "Файли ключів не можна комітити незалежно від вмісту. Приберіть файл з індексу: git restore --staged <файл>"
+        language: fail
+        files: '(?i)\.(key|pem|p12)$'
