@@ -1,6 +1,6 @@
 import pytest
 
-from src.letter.config import ConfigError, load_config
+from letter.config import ConfigError, load_config
 
 # Явно тестовий ключ: однакові символи, жодного реального значення.
 TEST_KEY = """-----BEGIN FUTURE KEY-----
