@@ -11,3 +11,7 @@ pythonpath = ["src"]
 [tool.coverage.run]
 branch = true
 source = ["src"]
+
+[tool.coverage.report]
+# запуск модуля з консолі — не бізнес-логіка, модульними тестами не перевіряється
+exclude_also = ['if __name__ == "__main__":']
