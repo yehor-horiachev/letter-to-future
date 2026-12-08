@@ -36,6 +36,15 @@ def test_schedule_counts_term_from_today(make_letter):
     assert letter.deliver_on == date(2033, 6, 15)
 
 
+
+@pytest.mark.parametrize("years", [0, 26])    # обидві межі недопустимого терміну
+def test_invalid_term_keeps_letter_draft(make_letter, years):
+    letter = make_letter()
+    with pytest.raises(ValueError, match="від 1 до 25 років"):
+        service_on(TODAY).schedule(letter, years)
+    assert letter.status is Status.DRAFT     # лист не «завис» у стані заплановано без дати
+    assert letter.deliver_on is None
+
 # --- таблиця рішень для deliver() (docs/test-design.md, розділ 4) ---
 
 def test_due_letter_is_sent_and_marked(make_letter):           # стовпець 1
