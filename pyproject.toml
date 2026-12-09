@@ -1,0 +1,19 @@
+[project]
+name = "letter-to-future"
+version = "0.1.0"
+description = "Сервіс листів, що відкриваються через задану кількість років"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# показувати українські ids параметризації як є, без \u-екранування
+disable_test_id_escaping_and_forfeit_all_rights_to_community_support = true
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+# запуск модуля з консолі — не бізнес-логіка, модульними тестами не перевіряється
+exclude_also = ['if __name__ == "__main__":']

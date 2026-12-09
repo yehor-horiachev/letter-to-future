@@ -1,6 +1,6 @@
 import pytest
 
-from src.letter.config import ConfigError, load_config
+from letter.config import ConfigError, load_config
 
 # Явно тестовий ключ: однакові символи, жодного реального значення.
 TEST_KEY = """-----BEGIN FUTURE KEY-----
@@ -35,3 +35,13 @@ def test_wrong_key_format(env):
     with pytest.raises(ConfigError) as e:
         load_config(env_file=None)
     assert "not-a-key" not in str(e.value)
+
+
+def test_dotenv_file_fills_gaps_but_environment_wins(env, tmp_path):
+    env.setenv("APP_ENV", "tmp")
+    env.delenv("APP_ENV")          # monkeypatch прибере змінну, яку встановить load_dotenv
+    dotenv = tmp_path / ".env"
+    dotenv.write_text("APP_ENV=staging\nDATABASE_URL=postgresql://from-file/db\n", encoding="utf-8")
+    cfg = load_config(env_file=str(dotenv))
+    assert cfg["APP_ENV"] == "staging"                      # з файлу береться те, чого немає в середовищі
+    assert cfg["DATABASE_URL"] == "sqlite:///:memory:"      # змінна середовища важливіша за .env
