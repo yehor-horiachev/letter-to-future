@@ -29,7 +29,8 @@ def test_allowed_term_moves_date_by_whole_years(years, expected):
     ],
 )
 def test_term_outside_1_to_25_years_is_rejected(years):
-    with pytest.raises(ValueError, match="від 1 до 25 років"):
+    # повний збіг: це повідомлення побачить користувач API у відповіді 400
+    with pytest.raises(ValueError, match=rf"^Термін доставки має бути від 1 до 25 років, отримано {years}$"):
         delivery_date(WRITTEN, years)
 
 
@@ -42,7 +43,8 @@ def test_term_outside_1_to_25_years_is_rejected(years):
     ],
 )
 def test_term_must_be_whole_number_of_years(years):
-    with pytest.raises(ValueError, match="цілою кількістю років"):
+    # ЛР4: підрядок пропускав мутантів «XX…XX» і малу літеру — перевіряємо весь текст
+    with pytest.raises(ValueError, match=r"^Термін доставки має бути цілою кількістю років$"):
         delivery_date(WRITTEN, years)
 
 
