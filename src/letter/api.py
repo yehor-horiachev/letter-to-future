@@ -1,6 +1,6 @@
 """HTTP API сервісу «Лист у майбутнє»: дата доставки листа."""
+import asyncio
 import os
-import time
 from datetime import date
 
 from fastapi import FastAPI, HTTPException
@@ -15,9 +15,11 @@ app = FastAPI(title="Лист у майбутнє")
 AUDIT_DELAY_MS = int(os.environ.get("AUDIT_DELAY_MS", "0"))
 
 
-def write_audit(event: str) -> None:
+async def write_audit(event: str) -> None:
     if AUDIT_DELAY_MS:
-        time.sleep(AUDIT_DELAY_MS / 1000)   # синхронний виклик повільної залежності
+        # Неблокувальне очікування: поки «журнал» відповідає, цикл подій обслуговує інші запити.
+        # Синхронний time.sleep займав потік із пулу AnyIO (40 потоків) і обмежував сервіс ~800 RPS.
+        await asyncio.sleep(AUDIT_DELAY_MS / 1000)
 
 
 class DeliveryRequest(BaseModel):
@@ -39,10 +41,10 @@ def health() -> dict:
 
 
 @app.post("/letters/delivery-date", response_model=DeliveryResponse)
-def calculate_delivery_date(req: DeliveryRequest) -> DeliveryResponse:
+async def calculate_delivery_date(req: DeliveryRequest) -> DeliveryResponse:
     try:
         deliver_on = delivery_date(req.written_on, req.years)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err)) from err
-    write_audit(f"delivery date calculated: {deliver_on}")
+    await write_audit(f"delivery date calculated: {deliver_on}")
     return DeliveryResponse(written_on=req.written_on, years=req.years, deliver_on=deliver_on)

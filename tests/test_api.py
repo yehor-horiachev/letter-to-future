@@ -69,7 +69,11 @@ def test_malformed_json_is_rejected_without_traceback(client):
 
 def test_slow_audit_is_called_only_when_enabled(client, monkeypatch):
     sleeps = []
-    monkeypatch.setattr(api.time, "sleep", sleeps.append)
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    monkeypatch.setattr(api.asyncio, "sleep", fake_sleep)
     client.post(URL, json={"written_on": "2026-12-09", "years": 1})
     assert sleeps == []                                   # за замовчуванням аудит вимкнено
     monkeypatch.setattr(api, "AUDIT_DELAY_MS", 50)
