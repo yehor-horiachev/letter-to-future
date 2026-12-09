@@ -39,6 +39,16 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 pip install pre-commit && pre-commit install
 ```
 
+## HTTP API і тести якості
+```bash
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+uvicorn letter.api:app --app-dir src            # http://localhost:8000/docs
+```
+- `POST /letters/delivery-date` — `{"written_on": "2026-12-09", "years": 10}` → `{"deliver_on": "2036-12-09", ...}`; термін поза 1–25 років → 400, невалідні дані → 422
+- `GET /health` — `{"status": "ok"}`
+- мутаційне тестування: `mutmut run && mutmut results`
+- навантаження (лише на localhost): `k6 run perf/load.js`, `perf/stress.js`, `perf/arrival.js`
+
 ## Стратегія розгалуження
 GitHub Flow: `main` — завжди робоча версія, кожна зміна — коротка гілка `feature/<№ issue>-<опис>` або `fix/<№ issue>-<опис>` від `main`, злиття лише через pull request.
 Коміти — у форматі Conventional Commits з областю `capsule`, підписані GPG-ключем.

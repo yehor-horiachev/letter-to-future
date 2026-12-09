@@ -17,3 +17,7 @@ source = ["src"]
 [tool.coverage.report]
 # запуск модуля з консолі — не бізнес-логіка, модульними тестами не перевіряється
 exclude_also = ['if __name__ == "__main__":']
+
+[tool.mutmut]
+source_paths = ["src/"]
+pytest_add_cli_args_test_selection = ["tests/"]
